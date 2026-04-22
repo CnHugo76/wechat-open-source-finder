@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WeChat Open Source Finder</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="panel">
+        <header class="panel-header">
+          <h1>查找公开源</h1>
+          <p>输入正文或 URL，直接搜索并按域名聚合候选公开站点。</p>
+        </header>
+
+        <form method="post" action="/search" class="form">
+          <label>
+            <span>标题</span>
+            <input type="text" name="title" value="{{ form_data.title }}" />
+          </label>
+          <label>
+            <span>公众号名</span>
+            <input type="text" name="mp_name" value="{{ form_data.mp_name }}" />
+          </label>
+          <label>
+            <span>文章 URL</span>
+            <input type="url" name="url" value="{{ form_data.url }}" />
+          </label>
+          <label class="full">
+            <span>正文</span>
+            <textarea name="content" rows="10">{{ form_data.content }}</textarea>
+          </label>
+          <div class="actions">
+            <button type="submit">开始搜索</button>
+          </div>
+        </form>
+      </section>
+
+      {% if error %}
+      <section class="panel error">
+        <h2>处理失败</h2>
+        <p>{{ error }}</p>
+      </section>
+      {% endif %}
+
+      {% if outcome %}
+      <section class="panel">
+        <header class="result-header">
+          <h2>结果</h2>
+          <span class="decision">{{ outcome.decision }}</span>
+        </header>
+
+        <div class="chips">
+          {% for query in outcome.queries_used %}
+          <span class="chip">{{ query }}</span>
+          {% endfor %}
+        </div>
+
+        <h3>域名聚合</h3>
+        <div class="cluster-list">
+          {% for cluster in outcome.domain_clusters %}
+          <article class="cluster">
+            <div class="cluster-meta">
+              <strong>{{ cluster.domain }}</strong>
+              <span>score {{ "%.2f"|format(cluster.score) }}</span>
+            </div>
+            <p>{{ cluster.matched_queries|length }} queries</p>
+            <ul>
+              {% for reason in cluster.reasons %}
+              <li>{{ reason }}</li>
+              {% endfor %}
+            </ul>
+          </article>
+          {% endfor %}
+        </div>
+
+        <h3>候选页面</h3>
+        <div class="candidate-list">
+          {% for candidate in outcome.top_candidates %}
+          <article class="candidate">
+            <a href="{{ candidate.url }}" target="_blank" rel="noreferrer">{{ candidate.title }}</a>
+            <p class="domain">{{ candidate.domain }}</p>
+            <p>{{ candidate.snippet }}</p>
+          </article>
+          {% endfor %}
+        </div>
+
+        <h3>证据</h3>
+        <ul>
+          {% for item in outcome.evidence %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </main>
+  </body>
+</html>
+
