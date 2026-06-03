@@ -3,22 +3,25 @@
 This roadmap tracks the next practical steps for turning the MVP into a more
 useful open source source-discovery tool.
 
+## Done in 0.2.0
+
+- [x] Improve query generation for Chinese and mixed-language articles.
+- [x] Support optional official search API providers (SerpAPI).
+- [x] Track matching quality across a case set (evaluation harness).
+- [x] Add versioned releases and changelog entries.
+- [x] Add exportable results for programmatic review (JSON API).
+
 ## Near term
 
-- Add real-world evaluation fixtures with known expected source pages.
-- Improve query generation for Chinese titles, mixed-language titles, and long
-  article excerpts.
+- Add more real-world evaluation cases with known expected source pages.
 - Make ranking evidence clearer in the web UI.
 - Document known limitations and common false-positive cases.
-- Add versioned releases and changelog entries.
 
 ## Medium term
 
-- Support optional official search API providers.
 - Add a small CLI for batch source-discovery runs.
-- Add exportable results for manual review.
-- Track matching quality across a fixture set.
 - Improve handling for pages that block simple HTTP readers.
+- Expand provider coverage (additional official search APIs).
 
 ## Long term
 

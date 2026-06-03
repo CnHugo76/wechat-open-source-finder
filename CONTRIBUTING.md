@@ -19,10 +19,17 @@ Run tests:
 uv run pytest
 ```
 
-Run lint checks:
+Run lint and type checks:
 
 ```bash
 uv run ruff check src tests
+uv run mypy src
+```
+
+Run the offline evaluation harness:
+
+```bash
+uv run python -m wechat_open_source_finder.evaluation.runner
 ```
 
 Run the local app:
@@ -33,10 +40,12 @@ uv run uvicorn wechat_open_source_finder.app.main:create_app --factory --reload
 
 ## Good first contributions
 
-- Add a failing test fixture for a source-discovery case.
+- Add an evaluation case for a source-discovery example (see
+  [docs/evaluation.md](docs/evaluation.md)).
 - Improve README examples or setup instructions.
 - Make ranking explanations clearer.
 - Improve phrase extraction for Chinese technical articles.
+- Add or improve a search provider (see [docs/providers.md](docs/providers.md)).
 - Report search-provider parsing failures with the returned HTML shape.
 
 ## Pull request guidelines

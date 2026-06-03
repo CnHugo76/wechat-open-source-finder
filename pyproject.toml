@@ -1,6 +1,6 @@
 [project]
 name = "wechat-open-source-finder"
-version = "0.1.0"
+version = "0.2.0"
 description = "Find likely public blog sources for WeChat article clues."
 readme = "README.md"
 requires-python = ">=3.11"

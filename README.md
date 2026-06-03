@@ -19,12 +19,21 @@ results by domain, and surfaces the most likely source pages.
 
 - Accepts a WeChat article URL, title, pasted content, and optional account name.
 - Fetches readable text from URLs when a URL is provided.
-- Builds several targeted search queries from distinctive article phrases.
-- Searches DuckDuckGo HTML results without requiring a search API key.
-- Groups candidate pages by domain and ranks them with lightweight evidence.
-- Exposes a small FastAPI web interface for manual investigation.
+- Extracts distinctive **Chinese and English** phrases and builds targeted
+  search queries:
+  - Chinese: quoted spans (`「」『』""''《》【】`), distinctive sentences, and an
+    optional jieba keyword query.
+  - English: product/project names and acronym phrases.
+- Searches the public web through a **pluggable provider**: the default
+  DuckDuckGo HTML scraper needs no API key, or switch to the official SerpAPI.
+- Groups candidate pages by domain and ranks them with lightweight, explainable
+  evidence.
+- Exposes a small FastAPI web interface for manual investigation and a JSON API
+  for programmatic use.
+- Ships an offline evaluation harness that tracks source-matching quality on
+  deterministic cases.
 - Includes unit and integration tests for query building, search parsing,
-  ranking, web reading, and the app layer.
+  ranking, web reading, caching, and the app layer.
 
 ## Use cases
 
@@ -64,18 +73,51 @@ Then open:
 http://127.0.0.1:8000
 ```
 
+## JSON API
+
+Besides the HTML form, results are available programmatically:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/search \
+  -H "Content-Type: application/json" \
+  -d '{"title": "文章标题", "content": "正文文本……"}'
+```
+
+The response is structured JSON: the decision, domain clusters, candidate hits,
+and the queries used.
+
+## Search providers
+
+Searches run through a pluggable provider, selected by name or environment
+variable:
+
+```bash
+export WOSF_SEARCH_PROVIDER=serpapi   # default is "duckduckgo"
+export WOSF_SERPAPI_KEY=your-key-here
+```
+
+See [docs/providers.md](docs/providers.md) for built-in providers and how to add
+your own.
+
+## Evaluation
+
+Track source-matching quality on offline cases:
+
+```bash
+uv run python -m wechat_open_source_finder.evaluation.runner
+```
+
+It reports top-1 domain accuracy, recall@5, and decision accuracy, and writes a
+JSON report. See [docs/evaluation.md](docs/evaluation.md).
+
 ## Testing
 
-Run the test suite:
+Run the test suite, lint, and type checks:
 
 ```bash
 uv run pytest
-```
-
-Run lint checks:
-
-```bash
 uv run ruff check src tests
+uv run mypy src
 ```
 
 ## How it works
@@ -83,33 +125,36 @@ uv run ruff check src tests
 1. `input_resolver` normalizes the provided title, content, URL, and account
    name. When a URL is provided, `web_reader` attempts to fetch readable page
    text.
-2. `query_builder` extracts distinctive phrases and builds a small set of web
-   search queries.
-3. `duckduckgo_html` fetches and parses DuckDuckGo HTML search results.
+2. `query_builder` uses `phrase_extraction` to pull distinctive Chinese and
+   English phrases and builds a small set of web search queries.
+3. The selected search provider (`duckduckgo_html` by default, or `serpapi`)
+   fetches and parses search results.
 4. `domain_ranker` clusters search hits by domain and scores candidate source
-   pages.
-5. The FastAPI app renders the search form and ranked evidence for inspection.
+   pages from the same shared phrase bank.
+5. The FastAPI app renders the search form and ranked evidence; the JSON API
+   returns the same outcome.
 
 ## Repository layout
 
 ```text
 src/wechat_open_source_finder/
-  app/                    FastAPI app, templates, and static assets
-  core/                   Input resolution, query building, ranking, search
+  app/                    FastAPI app, JSON API, templates, and static assets
+  core/                   Input resolution, phrase extraction, query building,
+                          ranking, caching, HTTP transport
+  core/search/            Pluggable providers (base, registry, duckduckgo, serpapi)
+  evaluation/             Offline evaluation harness and seed cases
 tests/
   unit/                   Unit tests for core behavior
   integration/            App-level integration tests
-  fixtures/               HTML fixtures for deterministic tests
+  fixtures/               HTML/JSON fixtures for deterministic tests
 ```
 
 ## Roadmap
 
-- Add more real-world evaluation fixtures and track source-matching quality.
-- Improve phrase extraction for Chinese and mixed Chinese/English technical
-  articles.
+- Add more real-world evaluation cases and track source-matching quality.
 - Add confidence explanations that are easier for users to inspect.
-- Support configurable search providers for users who want official APIs.
-- Add release notes and versioned changelogs.
+- Add a CLI for batch source-discovery runs and exportable results.
+- Improve handling for pages that block simple HTTP readers.
 - Improve the web UI for comparing candidate domains and evidence.
 
 ## Contributing
