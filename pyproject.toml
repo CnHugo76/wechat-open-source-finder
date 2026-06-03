@@ -36,6 +36,7 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.package-data]
 "wechat_open_source_finder.app" = ["templates/*.html", "static/*.css"]
+"wechat_open_source_finder.evaluation" = ["cases/*.json"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

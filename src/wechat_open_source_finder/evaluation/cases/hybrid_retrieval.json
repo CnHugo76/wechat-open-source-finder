@@ -1,0 +1,34 @@
+{
+  "name": "hybrid_retrieval",
+  "title": "向量检索框架的设计与实践",
+  "content": "我们开源了「混合检索」框架，支持稠密向量与稀疏关键词的多路召回。\n该向量检索框架在多个业务线上线，显著提升了召回准确率与覆盖率。",
+  "expected_domain": "tech.example-source.com",
+  "expected_decision": "high_confidence",
+  "responses": [
+    {
+      "when_query_contains": "混合检索",
+      "hits": [
+        {
+          "title": "混合检索框架架构解析",
+          "url": "https://tech.example-source.com/posts/hybrid-retrieval",
+          "snippet": "深入介绍混合检索的多路召回与稠密向量重排序设计。"
+        },
+        {
+          "title": "第三方转载摘要",
+          "url": "https://aggregator.example.com/repost",
+          "snippet": "一篇关于检索的文章摘要。"
+        }
+      ]
+    },
+    {
+      "when_query_contains": "向量检索框架",
+      "hits": [
+        {
+          "title": "混合检索实践笔记",
+          "url": "https://tech.example-source.com/notes/recall",
+          "snippet": "记录混合检索框架在生产环境的落地经验与召回准确率提升。"
+        }
+      ]
+    }
+  ]
+}
