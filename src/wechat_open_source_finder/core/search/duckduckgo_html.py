@@ -7,10 +7,9 @@ from bs4 import BeautifulSoup
 from wechat_open_source_finder.core.cache import FileCache, NullCache
 from wechat_open_source_finder.core.http import DefaultHttpTransport, HttpTextTransport
 from wechat_open_source_finder.core.models import SearchHit
+from wechat_open_source_finder.core.search.base import SearchProviderError
 
-
-class SearchProviderError(RuntimeError):
-    """Search provider returned a block page or unusable response."""
+__all__ = ["DuckDuckGoHtmlSearchClient", "SearchProviderError", "parse_search_results"]
 
 
 class DuckDuckGoHtmlSearchClient:

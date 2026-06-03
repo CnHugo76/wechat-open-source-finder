@@ -4,17 +4,24 @@ from wechat_open_source_finder.core.domain_ranker import rank_candidates
 from wechat_open_source_finder.core.input_resolver import resolve_input
 from wechat_open_source_finder.core.models import SearchHit, SearchOutcome
 from wechat_open_source_finder.core.query_builder import build_queries
-from wechat_open_source_finder.core.search.duckduckgo_html import (
-    DuckDuckGoHtmlSearchClient,
-    SearchProviderError,
-)
+from wechat_open_source_finder.core.search.base import SearchProvider, SearchProviderError
+from wechat_open_source_finder.core.search.registry import get_search_provider
 from wechat_open_source_finder.core.web_reader import WebReader
 
 
 class SearchService:
-    def __init__(self, *, reader=None, search_client=None) -> None:
+    def __init__(
+        self,
+        *,
+        reader=None,
+        search_client: SearchProvider | None = None,
+        provider: str | None = None,
+        provider_options: dict[str, object] | None = None,
+    ) -> None:
         self.reader = reader or WebReader()
-        self.search_client = search_client or DuckDuckGoHtmlSearchClient()
+        self.search_client = search_client or get_search_provider(
+            provider, **(provider_options or {})
+        )
 
     def run(
         self,
