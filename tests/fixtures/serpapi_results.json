@@ -1,0 +1,28 @@
+{
+  "search_metadata": {
+    "status": "Success"
+  },
+  "search_parameters": {
+    "engine": "google",
+    "q": "向量检索框架 混合检索"
+  },
+  "organic_results": [
+    {
+      "position": 1,
+      "title": "混合检索框架架构解析",
+      "link": "https://tech.example-source.com/posts/hybrid-retrieval",
+      "snippet": "深入介绍混合检索的多路召回与重排序设计。"
+    },
+    {
+      "position": 2,
+      "title": "Hybrid Retrieval Internals",
+      "link": "https://tech.example-source.com/notes/recall",
+      "snippet": "How dense and sparse retrieval are combined in production."
+    },
+    {
+      "position": 3,
+      "title": "Result without a link",
+      "snippet": "This entry should be skipped because it has no link."
+    }
+  ]
+}

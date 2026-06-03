@@ -11,6 +11,7 @@ from collections.abc import Callable
 
 from wechat_open_source_finder.core.search.base import SearchProvider, SearchProviderError
 from wechat_open_source_finder.core.search.duckduckgo_html import DuckDuckGoHtmlSearchClient
+from wechat_open_source_finder.core.search.serpapi import SerpApiSearchClient
 
 DEFAULT_PROVIDER = "duckduckgo"
 ENV_PROVIDER = "WOSF_SEARCH_PROVIDER"
@@ -19,6 +20,7 @@ ProviderFactory = Callable[..., SearchProvider]
 
 _FACTORIES: dict[str, ProviderFactory] = {
     "duckduckgo": DuckDuckGoHtmlSearchClient,
+    "serpapi": SerpApiSearchClient,
 }
 
 
