@@ -9,6 +9,13 @@ from wechat_open_source_finder.core.models import (
     SearchHit,
     SearchOutcome,
 )
+from wechat_open_source_finder.core.phrase_extraction import (
+    clean_text,
+    extract_chinese_phrases,
+    extract_named_phrases,
+    extract_parenthetical_phrases,
+    extract_quoted_phrases,
+)
 
 PATH_BONUS_MARKERS = ("blog", "docs", "developer", "post", "article")
 
@@ -91,16 +98,19 @@ def _score_hit(hit: SearchHit, phrase_bank: list[str]) -> tuple[float, list[str]
 
 
 def _reference_phrases(title: str, content: str) -> list[str]:
+    """Derive the distinctive phrases a true source page is likely to share.
+
+    Built from the same extraction the query builder uses, so ranking and
+    querying agree on what counts as high-signal — including Chinese quoted
+    names and distinctive sentences, not just Latin product names.
+    """
     phrases: list[str] = []
-    if title := _clean(title):
-        phrases.append(title)
-    for chunk in content.split():
-        if len(chunk) >= 6 and any(char.isupper() for char in chunk):
-            phrases.append(chunk)
-    lowered_content = content.lower()
-    for phrase in ("Model Context Protocol", "MCP Registry", "Claude Desktop", "Cursor"):
-        if phrase.lower() in lowered_content and phrase not in phrases:
-            phrases.append(phrase)
+    if cleaned_title := clean_text(title):
+        phrases.append(cleaned_title)
+    phrases.extend(extract_parenthetical_phrases(content))
+    phrases.extend(extract_named_phrases(content))
+    phrases.extend(extract_quoted_phrases(content))
+    phrases.extend(extract_chinese_phrases(content))
     return _dedupe(phrases)
 
 

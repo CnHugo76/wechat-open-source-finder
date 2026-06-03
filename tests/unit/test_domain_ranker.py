@@ -68,3 +68,38 @@ def test_rank_candidates_returns_not_found_without_candidates() -> None:
     assert outcome.decision == "not_found"
     assert outcome.top_candidates == []
 
+
+def test_rank_candidates_matches_chinese_phrases_without_hardcoding() -> None:
+    title = "向量检索框架的设计与实践"
+    content = (
+        "我们开源了「混合检索」框架，支持稠密向量与稀疏关键词的多路召回。\n"
+        "该框架在多个业务线上线，显著提升了召回准确率。"
+    )
+    hits = [
+        SearchHit(
+            query=title,
+            title="混合检索框架架构解析",
+            url="https://tech.example-source.com/posts/hybrid-retrieval",
+            snippet="深入介绍混合检索的多路召回与重排序设计。",
+        ),
+        SearchHit(
+            query="召回准确率",
+            title="混合检索实践笔记",
+            url="https://tech.example-source.com/notes/recall",
+            snippet="记录混合检索在生产环境的落地经验。",
+        ),
+        SearchHit(
+            query=title,
+            title="第三方转载摘要",
+            url="https://aggregator.example.com/repost",
+            snippet="一篇关于检索的文章摘要。",
+        ),
+    ]
+
+    outcome = rank_candidates(title=title, content=content, hits=hits)
+
+    top = outcome.domain_clusters[0]
+    assert top.domain == "tech.example-source.com"
+    assert top.score > outcome.domain_clusters[1].score
+    assert any("source phrases" in reason for reason in top.reasons)
+
