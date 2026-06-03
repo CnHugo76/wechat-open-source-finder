@@ -4,8 +4,11 @@ import re
 
 from wechat_open_source_finder.core.phrase_extraction import (
     clean_text,
+    extract_chinese_phrases,
+    extract_keyword_query,
     extract_named_phrases,
     extract_parenthetical_phrases,
+    extract_quoted_phrases,
 )
 
 NOISE_MARKERS = (
@@ -25,13 +28,26 @@ def build_queries(title: str, content: str, max_queries: int = 5) -> list[str]:
     if title := clean_text(title):
         queries.append(title)
 
-    for paragraph in _clean_paragraphs(content)[:4]:
-        for exact_phrase in extract_parenthetical_phrases(paragraph):
-            queries.append(exact_phrase)
+    paragraphs = _clean_paragraphs(content)
+    cleaned_text = "\n".join(paragraphs)
+
+    # High-signal exact spans (quoted titles/names) come first.
+    queries.extend(extract_quoted_phrases(cleaned_text))
+
+    # Latin product/project phrases, per paragraph.
+    for paragraph in paragraphs[:4]:
+        queries.extend(extract_parenthetical_phrases(paragraph))
 
         grouped = extract_named_phrases(paragraph)
         if len(grouped) >= 2:
             queries.append(" ".join(grouped[:4]))
+
+    # Distinctive Chinese sentences — the core signal for WeChat articles.
+    queries.extend(extract_chinese_phrases(cleaned_text))
+
+    # Optional jieba keyword query (no-op unless jieba is installed).
+    if keyword_query := extract_keyword_query(cleaned_text):
+        queries.append(keyword_query)
 
     deduped: list[str] = []
     seen: set[str] = set()
