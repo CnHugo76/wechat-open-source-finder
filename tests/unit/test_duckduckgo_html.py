@@ -7,7 +7,6 @@ from wechat_open_source_finder.core.search.duckduckgo_html import (
     parse_search_results,
 )
 
-
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
 

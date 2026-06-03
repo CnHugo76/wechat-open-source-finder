@@ -41,16 +41,36 @@ class WebReader:
 
 def _parse_direct_payload(payload: str, url: str) -> ReadResult:
     if not _looks_like_html(payload):
-        return ReadResult(title="", content=_clean_text(payload), fetch_source="direct", final_url=url)
+        return ReadResult(
+            title="",
+            content=_clean_text(payload),
+            fetch_source="direct",
+            final_url=url,
+        )
 
     soup = BeautifulSoup(payload, "html.parser")
-    title = _first_text(
-        soup.select_one("meta[property='og:title']") and soup.select_one("meta[property='og:title']").get("content"),
-        soup.title.string if soup.title and soup.title.string else "",
-        soup.select_one("h1").get_text(" ", strip=True) if soup.select_one("h1") else "",
-    )
+    title = _first_text(*_title_candidates(soup))
     content = _extract_html_text(soup)
     return ReadResult(title=title, content=content, fetch_source="direct", final_url=url)
+
+
+def _title_candidates(soup: BeautifulSoup) -> list[str]:
+    candidates: list[str] = []
+
+    og_title = soup.select_one("meta[property='og:title']")
+    if og_title is not None:
+        content = og_title.get("content")
+        if isinstance(content, str):
+            candidates.append(content)
+
+    if soup.title and soup.title.string:
+        candidates.append(soup.title.string)
+
+    h1 = soup.select_one("h1")
+    if h1 is not None:
+        candidates.append(h1.get_text(" ", strip=True))
+
+    return candidates
 
 
 def _parse_fallback_payload(payload: str, url: str) -> ReadResult:

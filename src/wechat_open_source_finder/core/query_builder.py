@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import re
 
-
 NOISE_MARKERS = (
     "点击上方",
     "关注我们",

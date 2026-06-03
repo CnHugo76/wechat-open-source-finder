@@ -4,7 +4,6 @@ from dataclasses import dataclass, field
 from typing import Literal
 from urllib.parse import urlparse
 
-
 Decision = Literal["high_confidence", "possible", "not_found"]
 
 

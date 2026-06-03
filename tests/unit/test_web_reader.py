@@ -2,7 +2,6 @@ from pathlib import Path
 
 from wechat_open_source_finder.core.web_reader import WebReader
 
-
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
 
@@ -15,7 +14,10 @@ class FakeTransport:
         if url == "https://example.com/post":
             raise RuntimeError("direct fetch blocked")
         if url == "https://r.jina.ai/http://example.com/post":
-            return "# Official MCP Registry\n\nAnthropic launches the Model Context Protocol registry."
+            return (
+                "# Official MCP Registry\n\n"
+                "Anthropic launches the Model Context Protocol registry."
+            )
         raise AssertionError(f"unexpected url: {url}")
 
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from wechat_open_source_finder.core.domain_ranker import rank_candidates
 from wechat_open_source_finder.core.input_resolver import resolve_input
-from wechat_open_source_finder.core.models import SearchOutcome
+from wechat_open_source_finder.core.models import SearchHit, SearchOutcome
 from wechat_open_source_finder.core.query_builder import build_queries
 from wechat_open_source_finder.core.search.duckduckgo_html import (
     DuckDuckGoHtmlSearchClient,
@@ -41,8 +41,11 @@ class SearchService:
                 queries_used=[],
             )
 
-        all_hits = []
-        evidence = [f"Used {len(queries)} search queries.", f"Input source: {resolved.fetch_source}."]
+        all_hits: list[SearchHit] = []
+        evidence = [
+            f"Used {len(queries)} search queries.",
+            f"Input source: {resolved.fetch_source}.",
+        ]
         for query in queries:
             try:
                 all_hits.extend(self.search_client.search(query))

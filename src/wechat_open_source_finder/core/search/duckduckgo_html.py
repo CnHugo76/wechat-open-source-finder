@@ -52,7 +52,8 @@ def parse_search_results(html: str) -> list[SearchHit]:
         anchor = node.select_one(".result__a")
         if anchor is None:
             continue
-        href = anchor.get("href", "").strip()
+        raw_href = anchor.get("href", "")
+        href = raw_href.strip() if isinstance(raw_href, str) else ""
         resolved_url = _resolve_result_url(href)
         if not resolved_url:
             continue

@@ -3,8 +3,12 @@ from __future__ import annotations
 from collections import defaultdict
 from urllib.parse import urlparse
 
-from wechat_open_source_finder.core.models import DomainCluster, SearchHit, SearchOutcome
-
+from wechat_open_source_finder.core.models import (
+    Decision,
+    DomainCluster,
+    SearchHit,
+    SearchOutcome,
+)
 
 PATH_BONUS_MARKERS = ("blog", "docs", "developer", "post", "article")
 
@@ -100,7 +104,7 @@ def _reference_phrases(title: str, content: str) -> list[str]:
     return _dedupe(phrases)
 
 
-def _decide(clusters: list[DomainCluster]) -> str:
+def _decide(clusters: list[DomainCluster]) -> Decision:
     top = clusters[0]
     runner_up = clusters[1] if len(clusters) > 1 else None
     gap = top.score - runner_up.score if runner_up else top.score

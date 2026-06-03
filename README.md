@@ -1,5 +1,11 @@
 # WeChat Open Source Finder
 
+[![CI](https://github.com/CnHugo76/wechat-open-source-finder/actions/workflows/ci.yml/badge.svg)](https://github.com/CnHugo76/wechat-open-source-finder/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
+
+English | [简体中文](README.zh-CN.md)
+
 WeChat Open Source Finder is an early-stage Python web tool for finding likely
 public web sources behind WeChat articles.
 

@@ -9,3 +9,6 @@ runtime/
 *.pyc
 *.pyo
 *.pyd
+.idea/
+.vscode/
+.mypy_cache/
