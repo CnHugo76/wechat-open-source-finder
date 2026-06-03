@@ -1,13 +1,23 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel
 
 from wechat_open_source_finder.app.service import SearchService
+from wechat_open_source_finder.core.result_serializer import outcome_to_dict
+
+
+class SearchRequest(BaseModel):
+    title: str = ""
+    content: str = ""
+    url: str = ""
+    mp_name: str = ""
 
 
 def create_app(service: SearchService | None = None) -> FastAPI:
@@ -64,6 +74,23 @@ def create_app(service: SearchService | None = None) -> FastAPI:
                 "error": error,
             },
         )
+
+    @app.post("/api/search")
+    async def api_search(payload: SearchRequest) -> dict[str, Any]:
+        if not payload.content.strip() and not payload.url.strip():
+            raise HTTPException(status_code=422, detail="content or url is required")
+
+        try:
+            outcome = search_service.run(
+                title=payload.title,
+                content=payload.content,
+                url=payload.url,
+                mp_name=payload.mp_name,
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+        return outcome_to_dict(outcome)
 
     return app
 

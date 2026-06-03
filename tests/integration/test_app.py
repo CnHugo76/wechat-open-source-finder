@@ -62,3 +62,31 @@ def test_post_search_requires_content_or_url() -> None:
     )
 
     assert response.status_code == 422
+
+
+def test_api_search_returns_structured_json() -> None:
+    service = SearchService(reader=FakeReader(), search_client=FakeSearchClient())
+    client = TestClient(create_app(service=service))
+
+    response = client.post(
+        "/api/search",
+        json={
+            "title": "Anthropic 发布 MCP 新规范实践",
+            "content": "Model Context Protocol (MCP) inspector Claude Desktop MCP Registry",
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["decision"] == "high_confidence"
+    assert body["queries_used"]
+    assert body["domain_clusters"][0]["domain"] == "blog.anthropic.com"
+    assert body["domain_clusters"][0]["hits"][0]["domain"] == "blog.anthropic.com"
+
+
+def test_api_search_requires_content_or_url() -> None:
+    client = TestClient(create_app())
+
+    response = client.post("/api/search", json={"title": "only a title"})
+
+    assert response.status_code == 422
